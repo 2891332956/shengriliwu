@@ -1,0 +1,47 @@
+[
+  {
+    "id": "2025",
+    "name": "2025届",
+    "studentCount": 3,
+    "description": "高三一班",
+    "classInfo": "高三1班",
+    "headTeacher": "王老师",
+    "message": "愿你们前程似锦，未来可期！"
+  },
+  {
+    "id": "2024",
+    "name": "2024届",
+    "studentCount": 2,
+    "description": "高三三班",
+    "classInfo": "高三3班",
+    "headTeacher": "张老师",
+    "message": "毕业不是终点，而是新的起点！"
+  },
+  {
+    "id": "2023",
+    "name": "2023届",
+    "studentCount": 2,
+    "description": "高三二班",
+    "classInfo": "高三2班",
+    "headTeacher": "刘老师",
+    "message": "愿你们在人生的道路上勇往直前！"
+  },
+  {
+    "id": "2022",
+    "name": "2022届",
+    "studentCount": 1,
+    "description": "高三一班",
+    "classInfo": "高三1班",
+    "headTeacher": "陈老师",
+    "message": "时光荏苒，师恩难忘！"
+  },
+  {
+    "id": "2020",
+    "name": "2020届",
+    "studentCount": 2,
+    "description": "高三一班",
+    "classInfo": "高三1班",
+    "headTeacher": "赵老师",
+    "message": "桃李满天下，春晖遍四方！"
+  }
+]

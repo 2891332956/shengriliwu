@@ -1,0 +1,5 @@
+export { default as Fruit } from './Fruit/Fruit'
+export { default as YearFruit } from './Fruit/YearFruit'
+export { default as Leaf } from './Leaf/Leaf'
+export { default as MemoryTree } from './Tree/MemoryTree'
+export { default as TeacherInfo } from './TeacherInfo/TeacherInfo'
