@@ -18,18 +18,8 @@ export default function EditStudentCard({ student, isOpen, onClose, onSave }: Ed
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
-  const handleContactChange = (field: string, value: string | boolean) => {
-    setFormData(prev => ({
-      ...prev,
-      contact: { ...prev.contact, [field]: value }
-    }))
-  }
-
   const handleSave = () => {
-    onSave({
-      ...formData,
-      updatedAt: new Date().toISOString().split('T')[0]
-    })
+    onSave(formData)
     onClose()
   }
 
@@ -53,7 +43,7 @@ export default function EditStudentCard({ student, isOpen, onClose, onSave }: Ed
 
           {/* 编辑卡片 */}
           <motion.div
-            className="relative bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden"
+            className="relative bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
@@ -61,175 +51,89 @@ export default function EditStudentCard({ student, isOpen, onClose, onSave }: Ed
             {/* 头部 */}
             <div className="bg-gradient-to-r from-amber-500 to-orange-500 p-6 text-white">
               <h2 className="text-2xl font-bold">编辑我的名片</h2>
-              <p className="text-sm mt-1 opacity-90">更新你的信息和成长记录</p>
+              <p className="text-sm mt-1 opacity-90">更新你的回忆和故事</p>
             </div>
 
             {/* 表单内容 */}
-            <div className="p-6 overflow-y-auto max-h-[70vh] space-y-6">
-              {/* 基础信息 */}
-              <div className="bg-gray-50 p-4 rounded-xl">
-                <h3 className="font-semibold text-gray-800 mb-3">基础信息</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">姓名</label>
-                    <input
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => handleInputChange('name', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">昵称</label>
-                    <input
-                      type="text"
-                      value={formData.nickname || ''}
-                      onChange={(e) => handleInputChange('nickname', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">班级</label>
-                    <input
-                      type="text"
-                      value={formData.class}
-                      onChange={(e) => handleInputChange('class', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">当前城市</label>
-                    <input
-                      type="text"
-                      value={formData.currentCity || ''}
-                      onChange={(e) => handleInputChange('currentCity', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  </div>
-                </div>
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  姓名 <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => handleInputChange('name', e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  placeholder="请输入你的姓名"
+                  required
+                />
               </div>
 
-              {/* 个人介绍 */}
-              <div className="bg-gray-50 p-4 rounded-xl">
-                <h3 className="font-semibold text-gray-800 mb-3">个人介绍</h3>
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">一句话介绍</label>
-                    <input
-                      type="text"
-                      value={formData.intro}
-                      onChange={(e) => handleInputChange('intro', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">兴趣爱好</label>
-                    <input
-                      type="text"
-                      value={formData.hobbies || ''}
-                      onChange={(e) => handleInputChange('hobbies', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">人生格言</label>
-                    <input
-                      type="text"
-                      value={formData.motto || ''}
-                      onChange={(e) => handleInputChange('motto', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  </div>
-                </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  班级（选填）
+                </label>
+                <input
+                  type="text"
+                  value={formData.className || ''}
+                  onChange={(e) => handleInputChange('className', e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  placeholder="例如：高三1班"
+                />
               </div>
 
-              {/* 与老K老师 */}
-              <div className="bg-gray-50 p-4 rounded-xl">
-                <h3 className="font-semibold text-gray-800 mb-3">与老K老师</h3>
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">给老K老师的话</label>
-                    <textarea
-                      value={formData.toTeacher || ''}
-                      onChange={(e) => handleInputChange('toTeacher', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg min-h-[80px]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">最难忘的一节生物课</label>
-                    <textarea
-                      value={formData.memorableClass || ''}
-                      onChange={(e) => handleInputChange('memorableClass', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg min-h-[80px]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">老K老师对我的影响</label>
-                    <textarea
-                      value={formData.teacherInfluence || ''}
-                      onChange={(e) => handleInputChange('teacherInfluence', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg min-h-[60px]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">想对未来学弟学妹说的话</label>
-                    <textarea
-                      value={formData.toFutureStudents || ''}
-                      onChange={(e) => handleInputChange('toFutureStudents', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg min-h-[60px]"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* 成长记录 */}
-              <div className="bg-gray-50 p-4 rounded-xl">
-                <h3 className="font-semibold text-gray-800 mb-3">成长记录</h3>
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">当前学校或职业</label>
-                    <input
-                      type="text"
-                      value={formData.currentSchool || ''}
-                      onChange={(e) => handleInputChange('currentSchool', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">梦想与目标</label>
-                    <textarea
-                      value={formData.dream || ''}
-                      onChange={(e) => handleInputChange('dream', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg min-h-[80px]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1">未来想回来看这棵树时留给自己的话</label>
-                    <textarea
-                      value={formData.futureMessage || ''}
-                      onChange={(e) => handleInputChange('futureMessage', e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg min-h-[80px]"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* 头像更换预留 */}
-              <div className="bg-gray-50 p-4 rounded-xl">
-                <h3 className="font-semibold text-gray-800 mb-3">头像</h3>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  头像（选填）
+                </label>
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center text-2xl">
-                    👨‍🎓
+                  <div className="w-20 h-20 rounded-full bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400">
+                    {formData.avatar ? (
+                      <img src={formData.avatar} alt="头像" className="w-full h-full rounded-full object-cover" />
+                    ) : (
+                      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    )}
                   </div>
-                  <button className="px-4 py-2 bg-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-300 transition">
-                    更换头像（未来支持）
-                  </button>
+                  <input
+                    type="text"
+                    value={formData.avatar || ''}
+                    onChange={(e) => handleInputChange('avatar', e.target.value)}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    placeholder="输入头像URL"
+                  />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  给老K老师的话（选填）
+                </label>
+                <textarea
+                  value={formData.message || ''}
+                  onChange={(e) => handleInputChange('message', e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent min-h-[120px]"
+                  placeholder="写下你想对老K老师说的话..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  最难忘的一堂课（选填）
+                </label>
+                <textarea
+                  value={formData.memory || ''}
+                  onChange={(e) => handleInputChange('memory', e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent min-h-[120px]"
+                  placeholder="分享你最难忘的生物课..."
+                />
               </div>
             </div>
 
             {/* 底部按钮 */}
-            <div className="p-6 border-t flex justify-between">
+            <div className="p-6 border-t flex justify-end gap-3">
               <button
                 onClick={onClose}
                 className="px-6 py-2 text-gray-600 hover:text-gray-800 transition"

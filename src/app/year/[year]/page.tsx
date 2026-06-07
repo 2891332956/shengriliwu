@@ -39,11 +39,14 @@ export default function YearPage() {
   const handleCreateStudent = (data: CreateStudentFormData) => {
     const newStudent: Student = {
       id: `${data.year}-${Date.now()}`,
-      ...data,
+      year: data.year,
+      name: data.name,
       avatar: data.avatar || '',
-      createdAt: new Date().toISOString().split('T')[0],
-      updatedAt: new Date().toISOString().split('T')[0]
-    } as Student
+      className: data.className || '',
+      message: data.message || '',
+      memory: data.memory || '',
+      createdAt: new Date().toISOString().split('T')[0]
+    }
     setStudents(prev => [...prev, newStudent])
 
     // 更新学生人数
@@ -200,12 +203,8 @@ export default function YearPage() {
                 {/* 信息 */}
                 <div className="p-3 text-center">
                   <h3 className="font-semibold text-gray-800">{student.name}</h3>
-                  {student.nickname && (
-                    <p className="text-xs text-green-600">{student.nickname}</p>
-                  )}
-                  <p className="text-xs text-gray-500 mt-1 truncate">{student.intro}</p>
-                  {student.currentCity && (
-                    <p className="text-xs text-purple-500 mt-1">📍 {student.currentCity}</p>
+                  {student.className && (
+                    <p className="text-xs text-blue-600 mt-1">{student.className}</p>
                   )}
                 </div>
 
@@ -247,10 +246,10 @@ export default function YearPage() {
 
       {/* 创建名片弹窗 */}
       <CreateStudentCard
-        yearId={yearId}
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onSubmit={handleCreateStudent}
+        years={yearsData.map(y => ({ id: y.id, name: y.name }))}
       />
 
       {/* 编辑届别弹窗 */}

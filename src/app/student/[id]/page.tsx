@@ -36,8 +36,16 @@ export default function StudentPage() {
 
   // 处理编辑保存
   const handleSave = (data: Student) => {
-    setStudent(data as any)
-    // 未来版本：调用 API 更新数据库
+    setStudent({
+      id: data.id,
+      year: data.year,
+      name: data.name,
+      avatar: data.avatar || '',
+      className: data.className || '',
+      message: data.message || '',
+      memory: data.memory || '',
+      createdAt: data.createdAt || ''
+    })
     console.log('更新学生名片:', data)
   }
 
@@ -110,24 +118,7 @@ export default function StudentPage() {
             >
               {student.name}
             </motion.h1>
-            {student.nickname && (
-              <motion.p
-                className="text-green-600 text-sm mt-1"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.55 }}
-              >
-                {student.nickname}
-              </motion.p>
-            )}
-            <motion.p
-              className="text-gray-500 text-sm mt-1"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-            >
-              {student.intro}
-            </motion.p>
+            
             <motion.div
               className="mt-3 flex justify-center flex-wrap gap-2"
               initial={{ opacity: 0 }}
@@ -137,12 +128,9 @@ export default function StudentPage() {
               <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">
                 {student.year}届
               </span>
-              <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
-                {student.class}
-              </span>
-              {student.currentCity && (
-                <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">
-                  📍 {student.currentCity}
+              {student.className && (
+                <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
+                  {student.className}
                 </span>
               )}
             </motion.div>
@@ -150,127 +138,33 @@ export default function StudentPage() {
 
           {/* 详细内容 */}
           <div className="p-6 space-y-6">
-            {/* 个人介绍 */}
-            {(student.hobbies || student.motto) && (
+            {/* 给老K老师的话 */}
+            {student.message && (
               <motion.div
-                className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-5"
+                className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-5"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7 }}
               >
-                <h3 className="text-lg font-semibold text-purple-800 mb-3 flex items-center gap-2">
-                  <span>✨</span> 个人介绍
+                <h3 className="text-lg font-semibold text-green-800 mb-3 flex items-center gap-2">
+                  <span>💌</span> 给老K老师的话
                 </h3>
-                {student.hobbies && (
-                  <div className="mb-3">
-                    <span className="text-sm text-gray-500">兴趣爱好：</span>
-                    <p className="text-gray-700">{student.hobbies}</p>
-                  </div>
-                )}
-                {student.motto && (
-                  <div className="mt-3">
-                    <span className="text-sm text-gray-500">人生格言：</span>
-                    <p className="text-purple-700 italic text-center text-lg mt-2">"{student.motto}"</p>
-                  </div>
-                )}
+                <p className="text-gray-700 leading-relaxed">{student.message}</p>
               </motion.div>
             )}
 
-            {/* 与老K老师 */}
-            {(student.toTeacher || student.memorableClass || student.teacherInfluence || student.toFutureStudents) && (
+            {/* 最难忘的一堂课 */}
+            {student.memory && (
               <motion.div
-                className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-5"
+                className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-2xl p-5"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.8 }}
               >
-                <h3 className="text-lg font-semibold text-green-800 mb-3 flex items-center gap-2">
-                  <span>🌱</span> 与老K老师
+                <h3 className="text-lg font-semibold text-blue-800 mb-3 flex items-center gap-2">
+                  <span>🔬</span> 最难忘的一堂课
                 </h3>
-                
-                {student.toTeacher && (
-                  <div className="mb-4">
-                    <span className="text-sm font-medium text-green-700">💌 给老K老师的话</span>
-                    <p className="text-gray-700 mt-1 leading-relaxed">{student.toTeacher}</p>
-                  </div>
-                )}
-                
-                {student.memorableClass && (
-                  <div className="mb-4">
-                    <span className="text-sm font-medium text-green-700">🔬 最难忘的一节生物课</span>
-                    <p className="text-gray-700 mt-1 leading-relaxed">{student.memorableClass}</p>
-                  </div>
-                )}
-                
-                {student.teacherInfluence && (
-                  <div className="mb-4">
-                    <span className="text-sm font-medium text-green-700">💫 老K老师对我的影响</span>
-                    <p className="text-gray-700 mt-1 leading-relaxed">{student.teacherInfluence}</p>
-                  </div>
-                )}
-                
-                {student.toFutureStudents && (
-                  <div>
-                    <span className="text-sm font-medium text-green-700">🎓 想对未来学弟学妹说的话</span>
-                    <p className="text-gray-700 mt-1 leading-relaxed">{student.toFutureStudents}</p>
-                  </div>
-                )}
-              </motion.div>
-            )}
-
-            {/* 成长记录 */}
-            {(student.currentSchool || student.dream || student.futureMessage) && (
-              <motion.div
-                className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-5"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.9 }}
-              >
-                <h3 className="text-lg font-semibold text-amber-800 mb-3 flex items-center gap-2">
-                  <span>🚀</span> 成长记录
-                </h3>
-                
-                {student.currentSchool && (
-                  <div className="mb-4">
-                    <span className="text-sm font-medium text-amber-700">🏫 当前学校/职业</span>
-                    <p className="text-gray-700 mt-1">{student.currentSchool}</p>
-                  </div>
-                )}
-                
-                {student.dream && (
-                  <div className="mb-4">
-                    <span className="text-sm font-medium text-amber-700">🌟 梦想与目标</span>
-                    <p className="text-gray-700 mt-1 leading-relaxed">{student.dream}</p>
-                  </div>
-                )}
-                
-                {student.futureMessage && (
-                  <div>
-                    <span className="text-sm font-medium text-amber-700">🌳 未来想回来看这棵树时留给自己的话</span>
-                    <p className="text-gray-700 mt-1 leading-relaxed italic">{student.futureMessage}</p>
-                  </div>
-                )}
-              </motion.div>
-            )}
-
-            {/* 照片展示区域 - 预留 */}
-            {student.photos && student.photos.length > 0 && (
-              <motion.div
-                className="bg-gradient-to-r from-rose-50 to-pink-50 rounded-2xl p-5"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1 }}
-              >
-                <h3 className="text-lg font-semibold text-rose-800 mb-3 flex items-center gap-2">
-                  <span>📸</span> 照片展示
-                </h3>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {student.photos.map((photo, index) => (
-                    <div key={index} className="rounded-xl overflow-hidden shadow">
-                      <img src={photo} alt={`照片${index + 1}`} className="w-full h-32 object-cover" />
-                    </div>
-                  ))}
-                </div>
+                <p className="text-gray-700 leading-relaxed">{student.memory}</p>
               </motion.div>
             )}
 
