@@ -22,10 +22,14 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
   })
 
   const [currentStep, setCurrentStep] = useState(1)
+  const [errors, setErrors] = useState<{ year?: string; name?: string }>({})
   const totalSteps = 2
 
   const handleInputChange = (field: keyof CreateStudentFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
+    // 清除对应字段的错误
+    if (field === 'year') setErrors(prev => ({ ...prev, year: undefined }))
+    if (field === 'name') setErrors(prev => ({ ...prev, name: undefined }))
   }
 
   const handleSubmit = () => {
@@ -35,7 +39,6 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
     }
     onSubmit(formData)
     onClose()
-    // 重置表单
     setFormData({
       year: '',
       name: '',
@@ -45,13 +48,27 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
       memory: ''
     })
     setCurrentStep(1)
+    setErrors({})
   }
 
   const nextStep = () => {
-    if (currentStep === 1 && (!formData.name.trim() || !formData.year)) {
-      alert('请填写必填信息：姓名和届别')
-      return
+    // 验证必填项
+    const newErrors: { year?: string; name?: string } = {}
+    
+    if (!formData.year) {
+      newErrors.year = '请选择届别'
     }
+    if (!formData.name.trim()) {
+      newErrors.name = '请输入姓名'
+    }
+    
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors)
+      return // 直接返回，不切换步骤
+    }
+    
+    // 验证通过，清除错误并切换步骤
+    setErrors({})
     if (currentStep < totalSteps) setCurrentStep(currentStep + 1)
   }
 
@@ -68,7 +85,6 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          {/* 背景遮罩 */}
           <motion.div
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={onClose}
@@ -77,34 +93,27 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
             exit={{ opacity: 0 }}
           />
 
-          {/* 表单卡片 */}
           <motion.div
             className="relative bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
           >
-            {/* 头部 */}
             <div className="bg-gradient-to-r from-green-500 to-emerald-500 p-6 text-white">
               <h2 className="text-2xl font-bold">创建我的名片</h2>
               <p className="text-sm mt-1 opacity-90">加入记忆树，成为老K老师的一部分</p>
               
-              {/* 步骤指示器 */}
               <div className="flex gap-2 mt-4">
                 <div
                   className={`flex-1 text-center py-2 rounded-lg text-sm transition ${
-                    currentStep === 1
-                      ? 'bg-white/30 font-semibold'
-                      : 'bg-white/20'
+                    currentStep === 1 ? 'bg-white/30 font-semibold' : 'bg-white/20'
                   }`}
                 >
                   基本信息
                 </div>
                 <div
                   className={`flex-1 text-center py-2 rounded-lg text-sm transition ${
-                    currentStep === 2
-                      ? 'bg-white/30 font-semibold'
-                      : 'bg-white/10'
+                    currentStep === 2 ? 'bg-white/30 font-semibold' : 'bg-white/10'
                   }`}
                 >
                   回忆分享
@@ -112,9 +121,7 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
               </div>
             </div>
 
-            {/* 表单内容 */}
             <div className="p-6">
-              {/* 步骤1: 基本信息 */}
               {currentStep === 1 && (
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
@@ -128,7 +135,9 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
                     <select
                       value={formData.year}
                       onChange={(e) => handleInputChange('year', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                        errors.year ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                      }`}
                       required
                     >
                       <option value="">请选择届别</option>
@@ -138,6 +147,9 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
                         </option>
                       ))}
                     </select>
+                    {errors.year && (
+                      <p className="text-red-500 text-xs mt-1">{errors.year}</p>
+                    )}
                   </div>
 
                   <div>
@@ -148,10 +160,15 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
                       type="text"
                       value={formData.name}
                       onChange={(e) => handleInputChange('name', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                        errors.name ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                      }`}
                       placeholder="请输入你的姓名"
                       required
                     />
+                    {errors.name && (
+                      <p className="text-red-500 text-xs mt-1">{errors.name}</p>
+                    )}
                   </div>
 
                   <div>
@@ -196,7 +213,6 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
                 </motion.div>
               )}
 
-              {/* 步骤2: 回忆分享 */}
               {currentStep === 2 && (
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
@@ -229,14 +245,13 @@ export default function CreateStudentCard({ isOpen, onClose, onSubmit, years }: 
 
                   <div className="bg-green-50 p-4 rounded-lg">
                     <p className="text-sm text-green-700 text-center">
-                      ✨ 完成！你的名片将成为这棵记忆树的一部分
+                      完成！你的名片将成为这棵记忆树的一部分
                     </p>
                   </div>
                 </motion.div>
               )}
             </div>
 
-            {/* 底部按钮 */}
             <div className="p-6 border-t flex justify-between">
               <button
                 onClick={currentStep === 1 ? onClose : prevStep}

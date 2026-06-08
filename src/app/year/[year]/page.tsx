@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useParams, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import yearsData from '@/data/years.json'
 import studentsData from '@/data/students.json'
 import CreateStudentCard from '@/components/Student/CreateStudentCard'
@@ -18,6 +18,78 @@ export default function YearPage() {
   const [students, setStudents] = useState<Student[]>(studentsData.filter(s => s.year === yearId) as Student[])
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isEditYearOpen, setIsEditYearOpen] = useState(false)
+
+  // 在客户端加载后从 localStorage 读取数据
+  useEffect(() => {
+    // 从 localStorage 获取届别数据
+    const storedYears = localStorage.getItem('years')
+    if (storedYears) {
+      try {
+        const allYears = JSON.parse(storedYears) as Year[]
+        const foundYear = allYears.find(y => y.id === yearId)
+        if (foundYear) setYear(foundYear)
+      } catch {
+        setYear(yearsData.find(y => y.id === yearId))
+      }
+    }
+
+    // 从 localStorage 获取学生数据
+    const storedStudents = localStorage.getItem('students')
+    if (storedStudents) {
+      try {
+        const allStudents = JSON.parse(storedStudents) as Student[]
+        setStudents(allStudents.filter(s => s.year === yearId))
+      } catch {
+        setStudents(studentsData.filter(s => s.year === yearId) as Student[])
+      }
+    }
+  }, [yearId])
+
+  // 保存学生数据到 localStorage
+  const saveStudentsToStorage = (updatedStudents: Student[]) => {
+    const allStudents = localStorage.getItem('students')
+    let existingStudents: Student[] = []
+    
+    if (allStudents) {
+      try {
+        existingStudents = JSON.parse(allStudents)
+      } catch {
+        existingStudents = []
+      }
+    }
+    
+    // 移除同ID的学生，然后添加更新后的学生
+    const filtered = existingStudents.filter(s => s.year !== yearId)
+    const newAllStudents = [...filtered, ...updatedStudents]
+    
+    localStorage.setItem('students', JSON.stringify(newAllStudents))
+  }
+
+  // 保存届别数据到 localStorage
+  const saveYearToStorage = (updatedYear: Year) => {
+    const allYears = localStorage.getItem('years')
+    let existingYears: Year[] = []
+    
+    if (allYears) {
+      try {
+        existingYears = JSON.parse(allYears)
+      } catch {
+        existingYears = [...yearsData]
+      }
+    } else {
+      existingYears = [...yearsData]
+    }
+    
+    // 更新或添加届别
+    const index = existingYears.findIndex(y => y.id === updatedYear.id)
+    if (index >= 0) {
+      existingYears[index] = updatedYear
+    } else {
+      existingYears.push(updatedYear)
+    }
+    
+    localStorage.setItem('years', JSON.stringify(existingYears))
+  }
 
   if (!year) {
     return (
@@ -47,19 +119,27 @@ export default function YearPage() {
       memory: data.memory || '',
       createdAt: new Date().toISOString().split('T')[0]
     }
-    setStudents(prev => [...prev, newStudent])
+    const updatedStudents = [...students, newStudent]
+    setStudents(updatedStudents)
+    
+    // 保存到 localStorage
+    saveStudentsToStorage(updatedStudents)
 
     // 更新学生人数
-    setYear(prev => prev ? { ...prev, studentCount: prev.studentCount + 1 } : prev)
+    if (year) {
+      const updatedYear = { ...year, studentCount: year.studentCount + 1 }
+      setYear(updatedYear)
+      saveYearToStorage(updatedYear)
+    }
 
-    // 未来版本：调用 API 写入数据库
     console.log('创建新学生名片:', newStudent)
   }
 
   // 处理编辑届别信息
   const handleEditYear = (data: Year) => {
     setYear(data)
-    // 未来版本：调用 API 更新数据库
+    // 保存到 localStorage
+    saveYearToStorage(data)
     console.log('更新届别信息:', data)
   }
 

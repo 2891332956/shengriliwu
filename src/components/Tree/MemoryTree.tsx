@@ -414,7 +414,7 @@ export default function MemoryTree({ years, teacher, onFruitClick, fruitPosition
       </motion.div>
 
       {/* 果实 - 届别，支持拖拽 */}
-      {mounted && years.map((year, index) => {
+      {mounted && years && years.map((year, index) => {
         const pos = getFruitPosition(year.id, index)
         const isDragging = draggingId === year.id
         

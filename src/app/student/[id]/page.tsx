@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useParams, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import studentsData from '@/data/students.json'
 import yearsData from '@/data/years.json'
 import EditStudentCard from '@/components/Student/EditStudentCard'
@@ -13,10 +13,39 @@ export default function StudentPage() {
   const router = useRouter()
   const studentId = params.id as string
   
-  const initialStudent = studentsData.find(s => s.id === studentId)
-  const [student, setStudent] = useState(initialStudent)
+  const [student, setStudent] = useState<Student | undefined>(studentsData.find(s => s.id === studentId))
   const [isEditOpen, setIsEditOpen] = useState(false)
-  const year = yearsData.find(y => y.id === student?.year)
+  const [year, setYear] = useState<typeof yearsData[0] | undefined>(yearsData.find(y => y.id === student?.year))
+
+  // 在客户端加载后从 localStorage 读取数据
+  useEffect(() => {
+    // 从 localStorage 获取学生数据
+    const storedStudents = localStorage.getItem('students')
+    if (storedStudents) {
+      try {
+        const allStudents = JSON.parse(storedStudents) as Student[]
+        const foundStudent = allStudents.find(s => s.id === studentId)
+        if (foundStudent) {
+          setStudent(foundStudent)
+          // 更新届别信息
+          const storedYears = localStorage.getItem('years')
+          if (storedYears) {
+            try {
+              const allYears = JSON.parse(storedYears)
+              const foundYear = allYears.find((y: { id: string }) => y.id === foundStudent.year)
+              if (foundYear) setYear(foundYear)
+            } catch {
+              setYear(yearsData.find(y => y.id === foundStudent.year))
+            }
+          } else {
+            setYear(yearsData.find(y => y.id === foundStudent.year))
+          }
+        }
+      } catch {
+        setStudent(studentsData.find(s => s.id === studentId))
+      }
+    }
+  }, [studentId])
 
   if (!student) {
     return (
@@ -36,7 +65,7 @@ export default function StudentPage() {
 
   // 处理编辑保存
   const handleSave = (data: Student) => {
-    setStudent({
+    const updatedStudent: Student = {
       id: data.id,
       year: data.year,
       name: data.name,
@@ -45,8 +74,30 @@ export default function StudentPage() {
       message: data.message || '',
       memory: data.memory || '',
       createdAt: data.createdAt || ''
-    })
-    console.log('更新学生名片:', data)
+    }
+    setStudent(updatedStudent)
+    
+    // 保存到 localStorage
+    const stored = localStorage.getItem('students')
+    let allStudents: Student[] = []
+    if (stored) {
+      try {
+        allStudents = JSON.parse(stored)
+      } catch {
+        allStudents = [...studentsData]
+      }
+    } else {
+      allStudents = [...studentsData]
+    }
+    
+    // 更新学生数据
+    const index = allStudents.findIndex(s => s.id === data.id)
+    if (index >= 0) {
+      allStudents[index] = updatedStudent
+    }
+    
+    localStorage.setItem('students', JSON.stringify(allStudents))
+    console.log('更新学生名片:', updatedStudent)
   }
 
   return (

@@ -16,11 +16,30 @@ export default function Home() {
   const [isLoaded, setIsLoaded] = useState(false)
   const [years, setYears] = useState<Year[]>(yearsData as Year[])
   const [isAddYearOpen, setIsAddYearOpen] = useState(false)
-
-  // 果实自定义位置（本地状态，格式：{ yearId: { x: number, y: number } }）
   const [fruitPositions, setFruitPositions] = useState<Record<string, { x: number; y: number }>>({})
 
+  // 在客户端加载后从 localStorage 读取数据
   useEffect(() => {
+    // 从 localStorage 获取届别数据
+    const storedYears = localStorage.getItem('years')
+    if (storedYears) {
+      try {
+        setYears(JSON.parse(storedYears) as Year[])
+      } catch {
+        setYears(yearsData as Year[])
+      }
+    }
+
+    // 从 localStorage 获取果实位置
+    const storedPositions = localStorage.getItem('fruitPositions')
+    if (storedPositions) {
+      try {
+        setFruitPositions(JSON.parse(storedPositions))
+      } catch {
+        setFruitPositions({})
+      }
+    }
+
     // 生成飘落的树叶
     const leafCount = 8
     const newLeaves = Array.from({ length: leafCount }, (_, i) => i)
@@ -36,13 +55,22 @@ export default function Home() {
   // 添加新届别
   const handleAddYear = (data: Year) => {
     const newYear = { ...data, id: data.id || `${Date.now()}` }
-    setYears(prev => [...prev, newYear])
+    const updatedYears = [...years, newYear]
+    setYears(updatedYears)
+    
+    // 保存到 localStorage
+    localStorage.setItem('years', JSON.stringify(updatedYears))
+    
     setIsAddYearOpen(false)
   }
 
   // 更新果实位置
   const handleUpdateFruitPosition = (yearId: string, x: number, y: number) => {
-    setFruitPositions(prev => ({ ...prev, [yearId]: { x, y } }))
+    const updatedPositions = { ...fruitPositions, [yearId]: { x, y } }
+    setFruitPositions(updatedPositions)
+    
+    // 保存到 localStorage
+    localStorage.setItem('fruitPositions', JSON.stringify(updatedPositions))
   }
 
   return (
