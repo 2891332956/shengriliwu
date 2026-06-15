@@ -8,7 +8,19 @@ import EditYearCard from '@/components/Year/EditYearCard'
 import yearsData from '@/data/years.json'
 import teacherData from '@/data/teacher.json'
 import { useRouter } from 'next/navigation'
+import { supabase } from '@/lib/supabase'
 import type { Year } from '@/types'
+
+interface Student {
+  id: string
+  created_at: string
+  name: string
+  year: string
+  class_name: string
+  avatar?: string
+  message?: string
+  memory?: string
+}
 
 export default function Home() {
   const router = useRouter()
@@ -17,6 +29,9 @@ export default function Home() {
   const [years, setYears] = useState<Year[]>(yearsData as Year[])
   const [isAddYearOpen, setIsAddYearOpen] = useState(false)
   const [fruitPositions, setFruitPositions] = useState<Record<string, { x: number; y: number }>>({})
+  const [students, setStudents] = useState<Student[]>([])
+  const [loading, setLoading] = useState(true)
+  const [showStudents, setShowStudents] = useState(false)
 
   // 在客户端加载后从 localStorage 读取数据
   useEffect(() => {
@@ -46,6 +61,32 @@ export default function Home() {
     setLeaves(newLeaves)
 
     setTimeout(() => setIsLoaded(true), 500)
+  }, [])
+
+  // 从 Supabase 获取学生数据
+  useEffect(() => {
+    const fetchStudents = async () => {
+      setLoading(true)
+      try {
+        const { data, error } = await supabase
+          .from('students')
+          .select('*')
+          .order('created_at', { ascending: false })
+
+        if (error) {
+          console.error('获取学生数据失败:', error)
+          return
+        }
+
+        setStudents(data || [])
+      } catch (error) {
+        console.error('获取学生数据异常:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchStudents()
   }, [])
 
   const handleFruitClick = (yearId: string) => {
@@ -133,6 +174,15 @@ export default function Home() {
           </svg>
           添加新届别
         </button>
+        <button
+          onClick={() => setShowStudents(!showStudents)}
+          className="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full text-sm font-medium shadow-md hover:shadow-lg transition transform hover:scale-105 flex items-center gap-1"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          {showStudents ? '隐藏学生' : `学生列表 (${students.length})`}
+        </button>
       </motion.div>
 
       {/* 记忆树主体 */}
@@ -150,6 +200,100 @@ export default function Home() {
           onUpdateFruitPosition={handleUpdateFruitPosition}
         />
       </motion.div>
+
+      {/* 学生卡片列表 */}
+      {showStudents && (
+        <motion.div
+          className="relative z-20 bg-white/80 backdrop-blur-sm border-t border-amber-200"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <div className="max-w-6xl mx-auto px-4 py-6">
+            <h2 className="text-xl font-bold text-amber-800 mb-4 flex items-center gap-2">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              学生祝福墙
+            </h2>
+            
+            {loading ? (
+              <div className="text-center py-8">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-green-500 border-t-transparent" />
+                <p className="mt-2 text-gray-500">加载中...</p>
+              </div>
+            ) : students.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-gray-500">暂无学生数据，快去创建名片吧！</p>
+                <button
+                  onClick={() => router.push('/submit')}
+                  className="mt-4 px-4 py-2 bg-green-500 text-white rounded-full hover:bg-green-600 transition"
+                >
+                  创建名片
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {students.map((student, index) => (
+                  <motion.div
+                    key={student.id}
+                    className="bg-white rounded-xl shadow-md p-4 border border-amber-100"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <div className="flex items-start gap-3">
+                      {/* 头像 */}
+                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-100 to-amber-200 flex-shrink-0 overflow-hidden flex items-center justify-center">
+                        {student.avatar ? (
+                          <img
+                            src={student.avatar}
+                            alt={student.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-amber-600 font-bold text-lg">
+                            {student.name.charAt(0)}
+                          </span>
+                        )}
+                      </div>
+                      
+                      {/* 内容 */}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-amber-800">{student.name}</h3>
+                        <div className="flex gap-2 text-sm text-gray-500 mt-1">
+                          <span className="bg-amber-50 px-2 py-0.5 rounded text-amber-600">
+                            {student.year}
+                          </span>
+                          <span className="bg-green-50 px-2 py-0.5 rounded text-green-600">
+                            {student.class_name}
+                          </span>
+                        </div>
+                        
+                        {/* 留言 */}
+                        {student.message && (
+                          <div className="mt-2 text-sm text-gray-600 line-clamp-2">
+                            <span className="text-amber-500">💬 </span>
+                            {student.message}
+                          </div>
+                        )}
+                        
+                        {/* 回忆 */}
+                        {student.memory && (
+                          <div className="mt-2 text-sm text-gray-600 line-clamp-2">
+                            <span className="text-green-500">📚 </span>
+                            {student.memory}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            )}
+          </div>
+        </motion.div>
+      )}
 
       {/* 底部装饰 */}
       <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-green-300/50 to-transparent pointer-events-none" />
